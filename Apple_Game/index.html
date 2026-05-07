@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>사과게임</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <h1>사과게임</h1>
+      <div class="stats">
+        <div class="stat"><span class="label">점수</span> <strong id="score">0</strong></div>
+        <div class="stat"><span class="label">남은 시간</span> <strong id="timer">2:00</strong></div>
+      </div>
+    </header>
+    <p class="hint">드래그하면 영역이 보입니다. 겹친 칸의 숫자 <strong>합이 10</strong>이면 사과만 사라지고 빈 칸으로 남습니다.</p>
+    <div id="board-wrap">
+      <div id="board" aria-label="사과 격자">
+        <div id="board-grid"></div>
+        <div id="drag-rect" class="drag-rect hidden" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+  </div>
+
+  <div id="overlay" class="overlay hidden" aria-hidden="true">
+    <div class="modal">
+      <h2>게임 종료</h2>
+      <p class="final-score">점수: <strong id="final-score">0</strong></p>
+      <button type="button" id="btn-restart">다시 하기</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

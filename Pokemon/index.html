@@ -1,0 +1,687 @@
+﻿<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>포켓몬 게임</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8e0ea;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --ok: #0f8a3a;
+      --bad: #c81e1e;
+      --chip-bg: #eef2ff;
+      --chip-bd: #c7d2fe;
+      --chip-tx: #3730a3;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d8e0ea;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --ok: #0f8a3a;
+      --bad: #c81e1e;
+      --chip-bg: #eef2ff;
+      --chip-bd: #c7d2fe;
+      --chip-tx: #3730a3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      background: var(--panel);
+      border: 0;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    h1 { margin: 0; font-size: 2rem; text-align: center; }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      cursor: pointer;
+      font-size: 18px;
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    #mainView.active {
+      min-height: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .menu {
+      display: grid;
+      gap: 10px;
+      margin-top: 28px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .menu-btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .menu-btn:hover { background: var(--primary-hover); }
+    .menu-btn small { display: block; margin-top: 4px; opacity: 0.9; font-weight: 500; }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-bd);
+      color: var(--chip-tx);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--panel) 86%, var(--bg));
+      padding: 14px;
+      text-align: center;
+    }
+    .img-wrap {
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .poke-img {
+      width: 250px;
+      height: 250px;
+      object-fit: contain;
+    }
+    .shadow { filter: brightness(0) saturate(100%); }
+
+    .hint {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      min-width: 90px;
+    }
+    .btn.secondary { background: var(--secondary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .feedback {
+      min-height: 24px;
+      margin-top: 10px;
+      font-weight: 700;
+    }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+
+    .end {
+      margin-top: 14px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+      display: none;
+    }
+
+    .choice-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .choice {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px;
+      cursor: pointer;
+    }
+    .choice:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .back-row { margin-top: 12px; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .modal p { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; }
+    .count-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <h1>포켓몬 게임</h1>
+      <button id="themeBtn" class="theme-btn" type="button" aria-label="테마 전환">🌙</button>
+    </div>
+
+    <section id="mainView" class="view active">
+      <p style="margin:0 0 10px;color:var(--muted);">플레이할 게임을 선택하세요.</p>
+      <div class="menu">
+        <button id="goNameGame" class="menu-btn" type="button">
+          포켓몬 이름 맞추기
+          <small>이미지를 보고 한글 이름 입력</small>
+        </button>
+        <button id="goShadowGame" class="menu-btn" type="button">
+          포켓몬 그림자 맞추기
+          <small>그림자를 보고 4지선다 정답 선택</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="nameGameView" class="view">
+      <div class="stats">
+        <span class="chip" id="nameProgress">진행: 0 / 151</span>
+        <span class="chip" id="nameScore">점수: 0</span>
+      </div>
+
+      <section class="card">
+        <div class="img-wrap"><img id="nameImg" class="poke-img" alt="포켓몬 이미지" src="" /></div>
+        <p class="hint" id="nameImgState">이미지를 불러오는 중...</p>
+      </section>
+
+      <div class="controls">
+        <input id="nameInput" type="text" placeholder="포켓몬 이름 입력 (예: 피카츄)" autocomplete="off" />
+        <button id="nameSubmit" class="btn" type="button">정답</button>
+        <button id="nameNext" class="btn secondary" type="button" disabled>다음</button>
+      </div>
+
+      <div id="nameFeedback" class="feedback"></div>
+
+      <section id="nameEnd" class="end">
+        <p id="nameFinal"></p>
+        <button id="nameRestart" class="btn" type="button">다시 시작</button>
+      </section>
+
+      <div class="back-row"><button id="nameBack" class="btn secondary" type="button">메인으로</button></div>
+    </section>
+
+    <section id="shadowGameView" class="view">
+      <div class="stats">
+        <span class="chip" id="shadowProgress">진행: 0 / 151</span>
+        <span class="chip" id="shadowScore">점수: 0</span>
+      </div>
+
+      <section class="card">
+        <div class="img-wrap"><img id="shadowImg" class="poke-img shadow" alt="포켓몬 그림자" src="" /></div>
+        <p class="hint" id="shadowImgState">그림자 이미지를 불러오는 중...</p>
+      </section>
+
+      <div id="shadowChoices" class="choice-grid"></div>
+      <div id="shadowFeedback" class="feedback"></div>
+
+      <section id="shadowEnd" class="end">
+        <p id="shadowFinal"></p>
+        <button id="shadowRestart" class="btn" type="button">다시 시작</button>
+      </section>
+
+      <div class="back-row"><button id="shadowBack" class="btn secondary" type="button">메인으로</button></div>
+    </section>
+  </main>
+
+  <div id="countModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="countModalTitle">
+    <div class="modal">
+      <h3 id="countModalTitle">문제 수 선택</h3>
+      <p>이번 게임에서 풀 문제 수를 선택하세요.</p>
+      <div class="count-grid">
+        <button class="btn count-option" type="button" data-count="10">10문제</button>
+        <button class="btn count-option" type="button" data-count="30">30문제</button>
+        <button class="btn count-option" type="button" data-count="50">50문제</button>
+        <button class="btn count-option" type="button" data-count="all">전체</button>
+      </div>
+      <div class="back-row">
+        <button id="countCancel" class="btn secondary" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var THEME_KEY = "pokemon-hub-theme";
+      var AUTO_DELAY_MS = 600;
+
+      var pokemon151 = [
+        "이상해씨","이상해풀","이상해꽃","파이리","리자드","리자몽","꼬부기","어니부기","거북왕","캐터피","단데기","버터플","뿔충이","딱충이","독침붕","구구","피죤","피죤투","꼬렛","레트라","깨비참","깨비드릴조","아보","아보크","피카츄","라이츄","모래두지","고지","니드런♀","니드리나","니드퀸","니드런♂","니드리노","니드킹","삐삐","픽시","식스테일","나인테일","푸린","푸크린","주뱃","골뱃","뚜벅쵸","냄새꼬","라플레시아","파라스","파라섹트","콘팡","도나리","디그다","닥트리오","나옹","페르시온","고라파덕","골덕","망키","성원숭","가디","윈디","발챙이","슈륙챙이","강챙이","캐이시","윤겔라","후딘","알통몬","근육몬","괴력몬","모다피","우츠동","우츠보트","왕눈해","독파리","꼬마돌","데구리","딱구리","포니타","날쌩마","야돈","야도란","코일","레어코일","파오리","두두","두트리오","쥬쥬","쥬레곤","질퍽이","질뻐기","셀러","파르셀","고오스","고우스트","팬텀","롱스톤","슬리프","슬리퍼","크랩","킹크랩","찌리리공","붐볼","아라리","나시","탕구리","텅구리","시라소몬","홍수몬","내루미","또가스","또도가스","뿔카노","코뿌리","럭키","덩쿠리","캥카","쏘드라","시드라","콘치","왕콘치","별가사리","아쿠스타","마임맨","스라크","루주라","에레브","마그마","쁘사이저","켄타로스","잉어킹","갸라도스","라프라스","메타몽","이브이","샤미드","쥬피썬더","부스터","폴리곤","암나이트","암스타","투구","투구푸스","프테라","잠만보","프리져","썬더","파이어","미뇽","신뇽","망나뇽","뮤츠","뮤"
+      ];
+
+      var total = pokemon151.length;
+      var pendingGameType = null;
+      var countModal = document.getElementById("countModal");
+
+      var views = {
+        main: document.getElementById("mainView"),
+        name: document.getElementById("nameGameView"),
+        shadow: document.getElementById("shadowGameView")
+      };
+
+      function showView(key) {
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle("active", k === key);
+        });
+      }
+
+      function officialImageUrl(id) {
+        return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" + id + ".png";
+      }
+
+      function normalizeName(v) {
+        return String(v || "").trim().replace(/\s+/g, "").toLowerCase();
+      }
+
+      function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i];
+          arr[i] = arr[j];
+          arr[j] = t;
+        }
+        return arr;
+      }
+
+      function setTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+        document.getElementById("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+      }
+
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        var current = document.documentElement.getAttribute("data-theme") || "light";
+        setTheme(current === "dark" ? "light" : "dark");
+      });
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem(THEME_KEY); } catch (_) {}
+      setTheme(savedTheme === "dark" ? "dark" : "light");
+
+      var nameGame = {
+        remainingIds: [],
+        current: null,
+        score: 0,
+        timer: null,
+        questionLimit: total,
+
+        progressEl: document.getElementById("nameProgress"),
+        scoreEl: document.getElementById("nameScore"),
+        imgEl: document.getElementById("nameImg"),
+        imgStateEl: document.getElementById("nameImgState"),
+        inputEl: document.getElementById("nameInput"),
+        submitBtn: document.getElementById("nameSubmit"),
+        nextBtn: document.getElementById("nameNext"),
+        feedbackEl: document.getElementById("nameFeedback"),
+        endBox: document.getElementById("nameEnd"),
+        finalEl: document.getElementById("nameFinal")
+      };
+
+      function clearNameTimer() {
+        if (nameGame.timer) {
+          clearTimeout(nameGame.timer);
+          nameGame.timer = null;
+        }
+      }
+
+      function updateNameStat() {
+        var done = nameGame.questionLimit - nameGame.remainingIds.length - (nameGame.current ? 0 : 1);
+        if (done < 0) done = 0;
+        nameGame.progressEl.textContent = "진행: " + done + " / " + nameGame.questionLimit;
+        nameGame.scoreEl.textContent = "점수: " + nameGame.score;
+      }
+
+      function nameShowQuestion() {
+        clearNameTimer();
+        if (nameGame.remainingIds.length === 0) {
+          nameGame.current = null;
+          nameGame.submitBtn.disabled = true;
+          nameGame.nextBtn.disabled = true;
+          nameGame.inputEl.disabled = true;
+          var rate = Math.round((nameGame.score / nameGame.questionLimit) * 100);
+          nameGame.finalEl.textContent = "완료! 총 " + nameGame.questionLimit + "문제 중 " + nameGame.score + "개 정답 (" + rate + "%)";
+          nameGame.endBox.style.display = "block";
+          nameGame.feedbackEl.textContent = "";
+          nameGame.imgStateEl.textContent = "게임 종료";
+          updateNameStat();
+          return;
+        }
+
+        var idx = Math.floor(Math.random() * nameGame.remainingIds.length);
+        var id = nameGame.remainingIds[idx];
+        nameGame.remainingIds.splice(idx, 1);
+        nameGame.current = { id: id, name: pokemon151[id - 1] };
+
+        nameGame.inputEl.value = "";
+        nameGame.inputEl.disabled = false;
+        nameGame.submitBtn.disabled = false;
+        nameGame.nextBtn.disabled = true;
+        nameGame.feedbackEl.textContent = "";
+        nameGame.feedbackEl.className = "feedback";
+        nameGame.imgStateEl.textContent = "번호 힌트: #" + String(id).padStart(3, "0");
+
+        nameGame.imgEl.onerror = function () {
+          nameGame.imgStateEl.textContent = "이미지 로드 실패 (네트워크 확인)";
+        };
+        nameGame.imgEl.onload = function () {
+          nameGame.imgStateEl.textContent = "번호 힌트: #" + String(id).padStart(3, "0");
+        };
+        nameGame.imgEl.src = officialImageUrl(id);
+
+        updateNameStat();
+        nameGame.inputEl.focus();
+      }
+
+      function nameJudge() {
+        if (!nameGame.current) return;
+        var user = normalizeName(nameGame.inputEl.value);
+        if (!user) {
+          nameGame.feedbackEl.textContent = "이름을 입력하세요.";
+          nameGame.feedbackEl.className = "feedback bad";
+          return;
+        }
+
+        var answer = normalizeName(nameGame.current.name);
+        if (user === answer) {
+          nameGame.score += 1;
+          nameGame.feedbackEl.textContent = "정답! " + nameGame.current.name;
+          nameGame.feedbackEl.className = "feedback ok";
+        } else {
+          nameGame.feedbackEl.textContent = "오답! 정답은 " + nameGame.current.name + " 입니다.";
+          nameGame.feedbackEl.className = "feedback bad";
+        }
+
+        nameGame.inputEl.disabled = true;
+        nameGame.submitBtn.disabled = true;
+        nameGame.nextBtn.disabled = true;
+        updateNameStat();
+
+        nameGame.timer = setTimeout(function () {
+          nameShowQuestion();
+        }, AUTO_DELAY_MS);
+      }
+
+      function startNameGame(limit) {
+        clearNameTimer();
+        nameGame.questionLimit = limit || total;
+        nameGame.remainingIds = [];
+        for (var i = 1; i <= total; i++) nameGame.remainingIds.push(i);
+        shuffle(nameGame.remainingIds);
+        nameGame.remainingIds = nameGame.remainingIds.slice(0, nameGame.questionLimit);
+        nameGame.score = 0;
+        nameGame.endBox.style.display = "none";
+        nameShowQuestion();
+      }
+
+      document.getElementById("goNameGame").addEventListener("click", function () {
+        pendingGameType = "name";
+        countModal.classList.add("open");
+      });
+      nameGame.submitBtn.addEventListener("click", nameJudge);
+      nameGame.nextBtn.addEventListener("click", nameShowQuestion);
+      document.getElementById("nameRestart").addEventListener("click", startNameGame);
+      document.getElementById("nameBack").addEventListener("click", function () {
+        clearNameTimer();
+        showView("main");
+      });
+      nameGame.inputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !nameGame.submitBtn.disabled) {
+          e.preventDefault();
+          nameJudge();
+        }
+      });
+
+      var shadowGame = {
+        remainingIds: [],
+        current: null,
+        score: 0,
+        timer: null,
+        questionLimit: total,
+
+        progressEl: document.getElementById("shadowProgress"),
+        scoreEl: document.getElementById("shadowScore"),
+        imgEl: document.getElementById("shadowImg"),
+        imgStateEl: document.getElementById("shadowImgState"),
+        choicesEl: document.getElementById("shadowChoices"),
+        feedbackEl: document.getElementById("shadowFeedback"),
+        endBox: document.getElementById("shadowEnd"),
+        finalEl: document.getElementById("shadowFinal")
+      };
+
+      function clearShadowTimer() {
+        if (shadowGame.timer) {
+          clearTimeout(shadowGame.timer);
+          shadowGame.timer = null;
+        }
+      }
+
+      function updateShadowStat() {
+        var done = shadowGame.questionLimit - shadowGame.remainingIds.length - (shadowGame.current ? 0 : 1);
+        if (done < 0) done = 0;
+        shadowGame.progressEl.textContent = "진행: " + done + " / " + shadowGame.questionLimit;
+        shadowGame.scoreEl.textContent = "점수: " + shadowGame.score;
+      }
+
+      function buildChoices(correctId) {
+        var picks = [correctId];
+        while (picks.length < 4) {
+          var cand = 1 + Math.floor(Math.random() * total);
+          if (picks.indexOf(cand) === -1) picks.push(cand);
+        }
+        shuffle(picks);
+
+        shadowGame.choicesEl.innerHTML = "";
+        picks.forEach(function (id) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice";
+          btn.textContent = pokemon151[id - 1];
+          btn.addEventListener("click", function () {
+            shadowSelect(id);
+          });
+          shadowGame.choicesEl.appendChild(btn);
+        });
+      }
+
+      function shadowShowQuestion() {
+        clearShadowTimer();
+        if (shadowGame.remainingIds.length === 0) {
+          shadowGame.current = null;
+          shadowGame.choicesEl.innerHTML = "";
+          var rate = Math.round((shadowGame.score / shadowGame.questionLimit) * 100);
+          shadowGame.finalEl.textContent = "완료! 총 " + shadowGame.questionLimit + "문제 중 " + shadowGame.score + "개 정답 (" + rate + "%)";
+          shadowGame.endBox.style.display = "block";
+          shadowGame.feedbackEl.textContent = "";
+          shadowGame.imgStateEl.textContent = "게임 종료";
+          updateShadowStat();
+          return;
+        }
+
+        var idx = Math.floor(Math.random() * shadowGame.remainingIds.length);
+        var id = shadowGame.remainingIds[idx];
+        shadowGame.remainingIds.splice(idx, 1);
+        shadowGame.current = { id: id, name: pokemon151[id - 1] };
+
+        shadowGame.feedbackEl.textContent = "";
+        shadowGame.feedbackEl.className = "feedback";
+        shadowGame.endBox.style.display = "none";
+        shadowGame.imgStateEl.textContent = "그림자 포켓몬을 맞춰보세요";
+
+        shadowGame.imgEl.onerror = function () {
+          shadowGame.imgStateEl.textContent = "이미지 로드 실패 (네트워크 확인)";
+        };
+        shadowGame.imgEl.onload = function () {
+          shadowGame.imgStateEl.textContent = "그림자 포켓몬을 맞춰보세요";
+        };
+        shadowGame.imgEl.src = officialImageUrl(id);
+
+        buildChoices(id);
+        updateShadowStat();
+      }
+
+      function shadowSelect(selectedId) {
+        if (!shadowGame.current) return;
+        var correctId = shadowGame.current.id;
+        var buttons = shadowGame.choicesEl.querySelectorAll("button");
+        buttons.forEach(function (b) { b.disabled = true; });
+
+        if (selectedId === correctId) {
+          shadowGame.score += 1;
+          shadowGame.feedbackEl.textContent = "정답! " + shadowGame.current.name;
+          shadowGame.feedbackEl.className = "feedback ok";
+        } else {
+          shadowGame.feedbackEl.textContent = "오답! 정답은 " + shadowGame.current.name + " 입니다.";
+          shadowGame.feedbackEl.className = "feedback bad";
+        }
+
+        updateShadowStat();
+        shadowGame.timer = setTimeout(function () {
+          shadowShowQuestion();
+        }, AUTO_DELAY_MS);
+      }
+
+      function startShadowGame(limit) {
+        clearShadowTimer();
+        shadowGame.questionLimit = limit || total;
+        shadowGame.remainingIds = [];
+        for (var i = 1; i <= total; i++) shadowGame.remainingIds.push(i);
+        shuffle(shadowGame.remainingIds);
+        shadowGame.remainingIds = shadowGame.remainingIds.slice(0, shadowGame.questionLimit);
+        shadowGame.score = 0;
+        shadowGame.endBox.style.display = "none";
+        shadowShowQuestion();
+      }
+
+      document.getElementById("goShadowGame").addEventListener("click", function () {
+        pendingGameType = "shadow";
+        countModal.classList.add("open");
+      });
+      document.getElementById("shadowRestart").addEventListener("click", startShadowGame);
+      document.getElementById("shadowBack").addEventListener("click", function () {
+        clearShadowTimer();
+        showView("main");
+      });
+
+      document.querySelectorAll(".count-option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var raw = btn.getAttribute("data-count");
+          var limit = raw === "all" ? total : Number(raw);
+          countModal.classList.remove("open");
+          if (pendingGameType === "name") {
+            showView("name");
+            startNameGame(limit);
+          } else if (pendingGameType === "shadow") {
+            showView("shadow");
+            startShadowGame(limit);
+          }
+          pendingGameType = null;
+        });
+      });
+
+      document.getElementById("countCancel").addEventListener("click", function () {
+        countModal.classList.remove("open");
+        pendingGameType = null;
+      });
+    })();
+  </script>
+</body>
+</html>
